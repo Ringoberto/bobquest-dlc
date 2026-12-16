@@ -24,6 +24,7 @@ shared by its seed; the chat message has a clickable command to build it again. 
 | `house` | `bobquest:chests/hamlet` | Two stories joined by a ladder, often a stone ground floor; kitchen below, beds above. |
 | `longhouse` | `bobquest:chests/hamlet` | A long hall 11 to 15 wide with several beds, sometimes with a loft. |
 | `watchtower` | `bobquest:chests/ruins` | A stone shaft 10 to 15 high with a ladder, arrow slits and an overhanging lookout, topped with battlements or a pyramid roof. |
+| `windmill` | `bobquest:chests/hamlet` | A stone and wood mill tower 9 to 12 high with static cross sails on the front face, a grindstone below, a ladder to an upper floor when tall, and battlements or a pyramid roof. Its chests use the hamlet loot. |
 | `smithy` | `bobquest:chests/smithy` | A town smithy: a forge (blast furnace under the chimney), anvil, smithing table, grindstone, a quenching tub and the smith's bed. Its chests use the smithy loot. |
 | `tavern` | `bobquest:chests/tavern` | A long hall with tables and chairs, a kitchen corner with a cooking pot and a smoker, barrels, and beds to rent (in the loft when there is one). Its chests use the tavern loot. |
 | `alchemist` | `bobquest:chests/alchemist` | A house with brewing stands, a cauldron and bookshelves; one or two stories. Its chests hold alchemy ingredients. |
@@ -122,6 +123,7 @@ this way any more: they are laid out by code, see Towns above.
 | Abandoned Homestead | generated: `cottage`, `house`, `longhouse` | `#c:is_plains`, `#minecraft:is_forest`, `#minecraft:is_taiga`, `#minecraft:is_savanna`, `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_snowy`, `minecraft:meadow`, `minecraft:cherry_grove` | 28 (min 9) | 20%–75% | `bobquest:chests/hamlet` | `minecraft:villages` by 6 chunks | generated |
 | Wayside Shrine | generated: `shrine` | `#minecraft:is_overworld` | 20 (min 6) | 0%–40% | none | `minecraft:villages` by 3 chunks | generated |
 | Bandit Camp | generated: `bandit_camp` | `#c:is_plains`, `#minecraft:is_savanna`, `#c:is_desert`, `#minecraft:has_structure/village_plains`, `minecraft:meadow`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:taiga`, `minecraft:snowy_plains` | 34 (min 12) | 0%–15% | `bobquest:chests/bandit_camp` | `minecraft:villages` by 8 chunks | generated |
+| Old Windmill | generated: `windmill` | `#c:is_plains`, `minecraft:meadow`, `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_savanna`, `#minecraft:has_structure/village_desert` | 40 (min 14) | 30%–80% | `bobquest:chests/hamlet` | `minecraft:villages` by 8 chunks | generated |
 | Abandoned Hamlet | town: square, roads, buildings by role | `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_savanna`, `#minecraft:has_structure/village_snowy`, `#minecraft:has_structure/village_taiga`, `#minecraft:has_structure/village_desert`, `#c:is_plains`, `minecraft:meadow`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:cherry_grove` | 36 (min 12) | 10%–50% | `bobquest:chests/hamlet` | `minecraft:villages` by 10 chunks | generated town |
 
 ## Special builds

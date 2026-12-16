@@ -1,0 +1,17 @@
+{
+  "type": "bobquest:generated",
+  "biomes": "#bobquest:has_structure/windmill",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "buildings": [
+    {
+      "type": "windmill",
+      "weight": 1
+    }
+  ],
+  "min_weathering": 0.3,
+  "max_weathering": 0.8,
+  "max_slope": 3,
+  "processors": "bobquest:windmill"
+}

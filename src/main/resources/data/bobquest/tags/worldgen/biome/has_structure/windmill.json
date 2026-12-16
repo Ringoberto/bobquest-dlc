@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#c:is_plains",
+    "minecraft:meadow",
+    "#minecraft:has_structure/village_plains",
+    "#minecraft:has_structure/village_savanna",
+    "#minecraft:has_structure/village_desert"
+  ]
+}

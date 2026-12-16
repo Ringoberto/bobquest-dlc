@@ -2,6 +2,7 @@
   "values": [
     "minecraft:pillager_outpost",
     "bobquest:ruined_watchtower",
+    "bobquest:windmill",
     {
       "id": "irons_spellbooks:mountain_tower",
       "required": false

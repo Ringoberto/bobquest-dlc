@@ -103,6 +103,14 @@ STRUCTURES = [
                  "minecraft:birch_forest", "minecraft:taiga", "minecraft:snowy_plains"],
          spacing=34, separation=12, terrain="beard_thin",
          palette=True, loot="bobquest:chests/bandit_camp", exclusion=("minecraft:villages", 8), discoverable=True),
+    # A lone mill on open ground. The sails are static, and the older copies (high weathering)
+    # collapse into stubs with the sails gone.
+    dict(name="windmill", kind="towers", title="Old Windmill",
+         buildings=[("windmill", 1)], weathering=(0.3, 0.8), max_slope=3,
+         biomes=["#c:is_plains", "minecraft:meadow", "#minecraft:has_structure/village_plains",
+                 "#minecraft:has_structure/village_savanna", "#minecraft:has_structure/village_desert"],
+         spacing=40, separation=14, terrain="beard_thin",
+         palette=True, loot="bobquest:chests/hamlet", exclusion=("minecraft:villages", 8), discoverable=True),
     dict(name="hamlet", kind="settlements", title="Abandoned Hamlet",
          town=True, weathering=(0.1, 0.5), max_slope=3, min_buildings=4,
          biomes=["#minecraft:has_structure/village_plains", "#minecraft:has_structure/village_savanna",
@@ -135,6 +143,10 @@ GENERATED = [
     dict(name="watchtower", title="Watchtower", loot="bobquest:chests/ruins",
          about="A stone shaft 10 to 15 high with a ladder, arrow slits and an overhanging lookout, "
                "topped with battlements or a pyramid roof."),
+    dict(name="windmill", title="Windmill", loot="bobquest:chests/hamlet",
+         about="A stone and wood mill tower 9 to 12 high with static cross sails on the front face, "
+               "a grindstone below, a ladder to an upper floor when tall, and battlements or a "
+               "pyramid roof. Its chests use the hamlet loot."),
     dict(name="smithy", title="Smithy", loot="bobquest:chests/smithy",
          about="A town smithy: a forge (blast furnace under the chimney), anvil, smithing table, grindstone, "
                "a quenching tub and the smith's bed. Its chests use the smithy loot."),
