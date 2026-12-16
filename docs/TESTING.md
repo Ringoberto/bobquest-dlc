@@ -1,6 +1,6 @@
 # Testing checklist
 
-For version 0.1.6 (`bobquest-0.1.6.jar`). Nothing here has been seen in-game yet unless it says so. The automated tests cover the rules; what's needed from you is how things look and feel.
+For version 0.1.7 (`bobquest-0.1.7.jar`). Nothing here has been seen in-game yet unless it says so. The automated tests cover the rules; what's needed from you is how things look and feel.
 
 **This list is for at least two people playing together.** **A** is whoever hosts, **B** is everyone else. Where a line names A or B, do it that way round, then swap if you like. Where it doesn't, do it side by side; it's done once it's right for everyone.
 

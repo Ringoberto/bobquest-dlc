@@ -205,6 +205,12 @@ On a Mac the folder is `~/Library/Application Support/minecraft`, and on Linux i
 2. Delete the old Bobquest jar from `mods` and put the new one in. Two versions at once will stop the game from starting.
 3. Do the same on the server and for every player.
 
+### Updating from 0.1.6
+
+Version 0.1.7 needs no new mods, and worlds carry over. Replace the Bobquest jar on the server and for every player; the modpack is unchanged.
+
+- Old windmills only stand in chunks that have not been generated yet, so explore new land to find them.
+
 ### Updating from 0.1.5
 
 Version 0.1.6 needs no new mods, and worlds carry over. Replace the Bobquest jar on the server and for every player, or import the new modpack.
