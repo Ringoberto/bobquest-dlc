@@ -140,7 +140,8 @@ GENERATED = [
                "a quenching tub and the smith's bed. Its chests use the smithy loot."),
     dict(name="tavern", title="Tavern", loot="bobquest:chests/tavern",
          about="A long hall with tables and chairs, a kitchen corner with a cooking pot and a smoker, "
-               "barrels, and beds to rent (in the loft when there is one). Its chests use the tavern loot."),
+               "barrels, a bounty board, and beds to rent (in the loft when there is one). "
+               "Its chests use the tavern loot."),
     dict(name="alchemist", title="Alchemist", loot="bobquest:chests/alchemist",
          about="A house with brewing stands, a cauldron and bookshelves; one or two stories. "
                "Its chests hold alchemy ingredients."),
