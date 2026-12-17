@@ -137,6 +137,76 @@ final class Furnish {
         }
     }
 
+    /**
+     * Tables of a tavern hall: evenly spaced along the room's middle row, each a fence topped with
+     * a pressure plate and a stair for a chair on the two sides facing along the room's length.
+     */
+    void hallTables(int count) {
+        int zc = (z1 + z2) / 2;
+        int from = x1 + 2, to = x2 - 2;
+        for (int i = 0; i < count && to >= from; i++) {
+            int want = count == 1 ? (from + to) / 2 : from + i * (to - from) / (count - 1);
+            int tx = -1;
+            for (int step = 0; step <= to - from && tx < 0; step++) {
+                for (int x : new int[]{want + step, want - step}) {
+                    if (x < from || x > to) {
+                        continue;
+                    }
+                    long[] cells = {key(x, zc), key(x, zc - 1), key(x, zc + 1)};
+                    if (fits(cells, true) && claim(cells)) {
+                        tx = x;
+                        break;
+                    }
+                }
+            }
+            if (tx < 0) {
+                continue;
+            }
+            b.set(tx, y, zc, Blocks.OAK_FENCE.defaultBlockState());
+            b.set(tx, y + 1, zc, Blocks.OAK_PRESSURE_PLATE.defaultBlockState());
+            for (Direction d : new Direction[]{Direction.NORTH, Direction.SOUTH}) {
+                b.set(tx, y, zc + d.getStepZ(), Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, d));
+            }
+        }
+    }
+
+    /**
+     * The bounty board against the front wall a step or two from the door, facing into the room;
+     * false if no spot near the door fits, so the caller can fall back to a random wall spot.
+     */
+    boolean boardByDoor(int doorX) {
+        for (int step = 0; step <= x2 - x1; step++) {
+            for (int x : new int[]{doorX + step, doorX - step}) {
+                if (x < x1 || x > x2) {
+                    continue;
+                }
+                long[] cells = {key(x, z1)};
+                if (!fits(cells, false) || !claim(cells)) {
+                    continue;
+                }
+                set(x, z1, single(Item.BOUNTY_BOARD, Direction.SOUTH));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Rental beds in a row along the back wall, heads to the wall, filling from the left. */
+    void bedRow(int count) {
+        int placed = 0;
+        for (int x = x1; x <= x2 && placed < count; x++) {
+            long[] cells = {key(x, z2), key(x, z2 - 1)};
+            if (!fits(cells, false) || !claim(cells)) {
+                continue;
+            }
+            Block bed = BEDS[random.nextInt(BEDS.length)];
+            BlockState state = bed.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
+            b.set(x, y, z2, state.setValue(BedBlock.PART, BedPart.HEAD));
+            b.set(x, y, z2 - 1, state.setValue(BedBlock.PART, BedPart.FOOT));
+            placed++;
+        }
+    }
+
     /** Whether cells are inside, free and not reserved; with {@code apart}, no other furniture touches them either. */
     private boolean fits(long[] cells, boolean apart) {
         for (long c : cells) {

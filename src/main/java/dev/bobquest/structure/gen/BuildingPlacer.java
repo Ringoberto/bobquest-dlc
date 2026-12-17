@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
+import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -114,13 +115,14 @@ public final class BuildingPlacer {
     }
 
     /**
-     * Puts back beds, ladders and wall banners that fell off because what they hang on, or their other
+     * Puts back beds, ladders, wall banners and signs that fell off because what they hang on, or their other
      * half, is across the border in a chunk that isn't built yet.
      */
     private static void restoreAttached(ServerLevelAccessor level, Layout layout, BoundingBox limit) {
         for (Map.Entry<BlockPos, BlockState> e : layout.blueprint().blocks().entrySet()) {
             Block block = e.getValue().getBlock();
-            if (block instanceof BedBlock || block instanceof LadderBlock || block instanceof WallBannerBlock) {
+            if (block instanceof BedBlock || block instanceof LadderBlock || block instanceof WallBannerBlock
+                    || block instanceof WallSignBlock) {
                 BlockPos pos = layout.world(e.getKey());
                 if (limit.isInside(pos) && level.getBlockState(pos).isAir()) {
                     level.setBlock(pos, e.getValue().rotate(layout.rotation()), Block.UPDATE_CLIENTS);

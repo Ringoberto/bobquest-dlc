@@ -333,7 +333,8 @@ public class GeneratedBuildingTests {
         List<String> problems = new ArrayList<>();
         Map<BuildingType, List<net.minecraft.world.level.block.Block>> needs = Map.of(
                 BuildingType.SMITHY, List.of(Blocks.ANVIL, Blocks.BLAST_FURNACE, Blocks.SMITHING_TABLE),
-                BuildingType.TAVERN, List.of(ModBlocks.COOKING_POT.get(), Blocks.SMOKER, Blocks.OAK_FENCE, Blocks.OAK_STAIRS),
+                BuildingType.TAVERN, List.of(ModBlocks.COOKING_POT.get(), Blocks.SMOKER, Blocks.OAK_FENCE, Blocks.OAK_STAIRS,
+                        Blocks.OAK_WALL_SIGN),
                 BuildingType.ALCHEMIST, List.of(Blocks.BREWING_STAND, Blocks.WATER_CAULDRON));
         for (Map.Entry<BuildingType, List<net.minecraft.world.level.block.Block>> need : needs.entrySet()) {
             BuildingType type = need.getKey();
@@ -357,9 +358,29 @@ public class GeneratedBuildingTests {
                 if (containers == 0) {
                     problems.add(type.id() + " " + seed + ": no chest or barrel");
                 }
+                if (type == BuildingType.TAVERN) {
+                    BlockPos door = b.door();
+                    boolean boardByDoor = false;
+                    for (Map.Entry<BlockPos, BlockState> e : b.blocks().entrySet()) {
+                        BlockPos p = e.getKey();
+                        if (e.getValue().is(ModBlocks.BOUNTY_BOARD.get()) && p.getY() == 1
+                                && p.getZ() == door.getZ() + 2 && Math.abs(p.getX() - door.getX()) <= 3) {
+                            boardByDoor = true;
+                        }
+                    }
+                    if (!boardByDoor) {
+                        problems.add(type.id() + " " + seed + ": no bounty board by the door");
+                    }
+                }
             }
         }
-        if (BuildingType.TAVERN.generate(3).blocks().values().stream().filter(s -> s.is(Blocks.OAK_FENCE)).count() < 2) {
+        Blueprint tavern3 = BuildingType.TAVERN.generate(3);
+        long tables = tavern3.blocks().entrySet().stream()
+                .filter(e -> e.getValue().is(Blocks.OAK_FENCE))
+                .filter(e -> tavern3.get(e.getKey().above()) != null
+                        && tavern3.get(e.getKey().above()).is(Blocks.OAK_PRESSURE_PLATE))
+                .count();
+        if (tables < 2) {
             problems.add("tavern 3: fewer than two tables");
         }
         helper.assertTrue(problems.isEmpty(), problems.size() + " problems, first: " + problems.stream().limit(5).toList());

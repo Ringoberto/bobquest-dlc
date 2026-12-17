@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
@@ -75,8 +76,9 @@ public final class Houses {
     }
 
     /**
-     * A tavern: a long hall with tables and chairs down the middle, a kitchen corner (cooking pot,
-     * a smoker at the chimney, barrels) and beds to rent, upstairs when there is a loft.
+     * A tavern: a sign and a porch at the door, tables and chairs down the middle of the hall, a
+     * kitchen corner (cooking pot, a smoker at the chimney, barrels), the bounty board by the door
+     * and rental beds along the back wall, upstairs when there is a loft.
      */
     public static Blueprint tavern(RandomSource random) {
         int w = odd(random, 11, 15), d = odd(random, 7, 9);
@@ -85,6 +87,7 @@ public final class Houses {
         plan.hearth = Furnish.Item.SMOKER;
         plan.loot = "bobquest:chests/tavern";
         plan.tables = 2 + random.nextInt(2);
+        plan.tavern = true;
         if (stories == 2) {
             plan.rooms.add(new Furnish.Item[]{Furnish.Item.BOUNTY_BOARD, Furnish.Item.COOKING_POT, Furnish.Item.BARREL, Furnish.Item.BARREL,
                     Furnish.Item.BARREL, Furnish.Item.CHEST, Furnish.Item.CRAFTING_TABLE});
@@ -132,6 +135,8 @@ public final class Houses {
         String loot;
         /** Tables with chairs on the ground floor. */
         int tables;
+        /** A tavern: a sign and porch at the door, tables down the hall, the bounty board by the door and rental beds along the back wall. */
+        boolean tavern;
 
         Plan(int w, int d, int stories, Style style, boolean stoneGround, boolean chimney) {
             this.w = w;
@@ -192,6 +197,16 @@ public final class Houses {
         b.fill(doorX, 1, -1, doorX, 2, -1, Blocks.AIR.defaultBlockState());
         b.mark(Blueprint.DOOR, new BlockPos(doorX, 1, -1));
 
+        // Tavern front: a sign over the door, and fence posts with slab tops beside it as a porch.
+        if (p.tavern) {
+            b.set(doorX, 3, -1, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.NORTH));
+            for (int dx : new int[]{-1, 1}) {
+                b.set(doorX + dx, 0, -1, s.base());
+                b.fill(doorX + dx, 1, -1, doorX + dx, 2, -1, s.fence().defaultBlockState());
+                b.set(doorX + dx, 3, -1, s.slab(false));
+            }
+        }
+
         // Windows: every other block along each wall at eye height, skipping posts and the door.
         for (int story = 0; story < p.stories; story++) {
             int y = STORY * story + 2;
@@ -249,12 +264,24 @@ public final class Houses {
                 room.placeAt(w - 2, d - 2, p.hearth, Direction.NORTH);
             }
             if (story == 0 && p.tables > 0) {
-                room.tables(p.tables);
+                if (p.tavern) {
+                    room.hallTables(p.tables);
+                } else {
+                    room.tables(p.tables);
+                }
             }
             java.util.List<Furnish.Item> items = new java.util.ArrayList<>(java.util.List.of(
                     p.rooms.get(Math.min(story, p.rooms.size() - 1))));
             if (story == 0 && p.chimney) {
                 items.remove(p.hearth);
+            }
+            if (story == 0 && p.tavern) {
+                if (room.boardByDoor(doorX)) {
+                    items.remove(Furnish.Item.BOUNTY_BOARD);
+                }
+                int beds = (int) items.stream().filter(item -> item == Furnish.Item.BED).count();
+                items.removeIf(item -> item == Furnish.Item.BED);
+                room.bedRow(beds);
             }
             room.place(items);
             room.rug(Furnish.RUGS[random.nextInt(Furnish.RUGS.length)]);
