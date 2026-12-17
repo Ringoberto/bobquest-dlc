@@ -26,9 +26,15 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -59,6 +65,9 @@ public final class StarterTavern {
     private static final Blessing[] SPAWN_SHRINES = {Blessing.STONE, Blessing.WARD, Blessing.HEARTH};
     /** Each spawn shrine's door spot, along the tavern's front from its lower corner, four blocks out. */
     private static final int[] SHRINE_X = {-2, 4, 10};
+    /** Bed colours the rental beds pick from, the same palette the village taverns use. */
+    private static final Block[] BEDS = {Blocks.RED_BED, Blocks.WHITE_BED, Blocks.BROWN_BED,
+            Blocks.BLUE_BED, Blocks.GREEN_BED};
 
     private StarterTavern() {
     }
@@ -90,6 +99,10 @@ public final class StarterTavern {
         buildShrines(level, spawn);
         buildWaystone(level, spawn);
         buildBountyBoard(level, spawn);
+        // The village-tavern look from 0.1.8, which the generated taverns got but this build never did.
+        buildTavernFront(level, spawn);
+        buildHallTables(level, spawn);
+        buildRentalBeds(level, spawn);
         data.pending = false;
         data.spawn = spawn;
         data.setDirty();
@@ -214,6 +227,95 @@ public final class StarterTavern {
         level.setBlock(pos, dev.bobquest.registry.ModBlocks.BOUNTY_BOARD.get().defaultBlockState()
                 .setValue(dev.bobquest.bounty.BountyBoardBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
         return pos;
+    }
+
+    /**
+     * The village-tavern front from 0.1.8: a sign over the door and fence posts with slab caps
+     * flanking it as a porch. Mirrors the generated taverns' porch for this fixed build, whose door
+     * is at x 4 on the north wall, so everything sits on the row in front of it (z -1 relative to
+     * the lower corner). Guards keep the chests, the door and the spawn marker untouched.
+     */
+    public static void buildTavernFront(ServerLevel level, BlockPos spawn) {
+        BlockPos origin = spawn.subtract(SPAWN_IN_TAVERN);
+        BlockPos sign = origin.offset(4, 3, -1);
+        if (level.getBlockState(sign).canBeReplaced()) {
+            level.setBlock(sign, Blocks.OAK_WALL_SIGN.defaultBlockState()
+                    .setValue(WallSignBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
+        }
+        for (int dx : new int[]{-1, 1}) {
+            BlockPos footing = origin.offset(4 + dx, 0, -1);
+            if (isTerrain(level.getBlockState(footing))) {
+                level.setBlock(footing, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
+            }
+            for (int y = 1; y <= 2; y++) {
+                BlockPos post = origin.offset(4 + dx, y, -1);
+                if (level.getBlockState(post).canBeReplaced()) {
+                    level.setBlock(post, Blocks.OAK_FENCE.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+            BlockPos cap = origin.offset(4 + dx, 3, -1);
+            if (level.getBlockState(cap).canBeReplaced()) {
+                level.setBlock(cap, Blocks.OAK_SLAB.defaultBlockState()
+                        .setValue(SlabBlock.TYPE, SlabType.BOTTOM), Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    /**
+     * Upgrades the starter build's plain table row (fences with lanterns and side chairs down the
+     * hall) to the village tavern's style: each table a fence topped with a pressure plate and a
+     * stair chair on the north and south sides. The old chairs faced along the row, so they come
+     * out. The fences themselves are already in place and stay.
+     */
+    public static void buildHallTables(ServerLevel level, BlockPos spawn) {
+        BlockPos origin = spawn.subtract(SPAWN_IN_TAVERN);
+        for (int x : new int[]{2, 6}) {
+            BlockPos plate = origin.offset(x, 2, 4);
+            BlockState onTop = level.getBlockState(plate);
+            if (onTop.is(Blocks.LANTERN) || onTop.canBeReplaced()) {
+                level.setBlock(plate, Blocks.OAK_PRESSURE_PLATE.defaultBlockState(), Block.UPDATE_ALL);
+            }
+            for (Direction d : new Direction[]{Direction.NORTH, Direction.SOUTH}) {
+                BlockPos chair = origin.offset(x, 1, 4 + d.getStepZ());
+                if (level.getBlockState(chair).canBeReplaced()) {
+                    level.setBlock(chair, Blocks.OAK_STAIRS.defaultBlockState()
+                            .setValue(StairBlock.FACING, d), Block.UPDATE_ALL);
+                }
+            }
+        }
+        for (int x : new int[]{1, 3, 5, 7}) {
+            BlockPos old = origin.offset(x, 1, 4);
+            if (level.getBlockState(old).is(Blocks.OAK_STAIRS)) {
+                level.setBlock(old, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    /**
+     * Rental beds in a row along the back wall, heads to the wall and feet into the room, like the
+     * village taverns'. The left half of the back wall is the kitchen corner, so the beds go on the
+     * right, where the wall is free.
+     */
+    public static void buildRentalBeds(ServerLevel level, BlockPos spawn) {
+        BlockPos origin = spawn.subtract(SPAWN_IN_TAVERN);
+        RandomSource random = level.getRandom();
+        for (int x : new int[]{6, 7}) {
+            BlockPos head = origin.offset(x, 1, 9);
+            BlockPos foot = origin.offset(x, 1, 8);
+            if (!level.getBlockState(head).canBeReplaced() || !level.getBlockState(foot).canBeReplaced()) {
+                continue;
+            }
+            BlockState state = BEDS[random.nextInt(BEDS.length)].defaultBlockState()
+                    .setValue(BedBlock.FACING, Direction.SOUTH);
+            level.setBlock(head, state.setValue(BedBlock.PART, BedPart.HEAD), Block.UPDATE_ALL);
+            level.setBlock(foot, state.setValue(BedBlock.PART, BedPart.FOOT), Block.UPDATE_ALL);
+        }
+    }
+
+    /** Whether a block is open ground a porch footing can stand on, or air to build into. */
+    private static boolean isTerrain(BlockState state) {
+        return state.isAir() || state.canBeReplaced() || state.is(Blocks.GRASS_BLOCK)
+                || state.is(Blocks.DIRT) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.SNOW_BLOCK);
     }
 
     /** Places the build with its lower corner at {@code origin}. Returns where players should appear. */

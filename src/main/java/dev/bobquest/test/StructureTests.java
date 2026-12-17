@@ -27,6 +27,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -197,6 +198,54 @@ public class StructureTests {
                     kit.getValue() + " kit keeps its own loot");
             helper.assertTrue(kitChest.hasCustomName(), kit.getValue() + " kit chest is named");
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_huge")
+    public static void tavernHasTheVillageLook(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos spawn = dev.bobquest.structure.StarterTavern.place(level, origin);
+        // Clear the strip in front of the door so the porch and sign build into open air.
+        for (int x = 2; x <= 6; x++) {
+            for (int y = 0; y <= 3; y++) {
+                level.setBlockAndUpdate(origin.offset(x, y, -1), Blocks.AIR.defaultBlockState());
+            }
+        }
+        dev.bobquest.structure.StarterTavern.buildTavernFront(level, spawn);
+        dev.bobquest.structure.StarterTavern.buildHallTables(level, spawn);
+        dev.bobquest.structure.StarterTavern.buildRentalBeds(level, spawn);
+
+        // A sign over the door, facing the approach.
+        BlockState sign = level.getBlockState(origin.offset(4, 3, -1));
+        helper.assertTrue(sign.is(Blocks.OAK_WALL_SIGN), "a sign over the door");
+        helper.assertValueEqual(sign.getValue(WallSignBlock.FACING), Direction.NORTH, "the sign faces north");
+        // Porch posts flanking the door: a stone footing, an oak fence, an oak slab cap.
+        for (int x : new int[]{3, 5}) {
+            helper.assertTrue(level.getBlockState(origin.offset(x, 0, -1)).is(Blocks.COBBLESTONE), "porch footing at x " + x);
+            helper.assertTrue(level.getBlockState(origin.offset(x, 1, -1)).is(Blocks.OAK_FENCE), "porch post at x " + x);
+            helper.assertTrue(level.getBlockState(origin.offset(x, 2, -1)).is(Blocks.OAK_FENCE), "porch post at x " + x);
+            helper.assertTrue(level.getBlockState(origin.offset(x, 3, -1)).is(Blocks.OAK_SLAB), "porch cap at x " + x);
+        }
+        // A hall table: a fence leg, a pressure plate on top, and a stair chair on each side.
+        helper.assertTrue(level.getBlockState(origin.offset(2, 1, 4)).is(Blocks.OAK_FENCE), "table leg");
+        helper.assertTrue(level.getBlockState(origin.offset(2, 2, 4)).is(Blocks.OAK_PRESSURE_PLATE), "table top");
+        BlockState northChair = level.getBlockState(origin.offset(2, 1, 3));
+        helper.assertTrue(northChair.is(Blocks.OAK_STAIRS), "a chair north of the table");
+        helper.assertValueEqual(northChair.getValue(StairBlock.FACING), Direction.NORTH, "the north chair faces north");
+        BlockState southChair = level.getBlockState(origin.offset(2, 1, 5));
+        helper.assertTrue(southChair.is(Blocks.OAK_STAIRS), "a chair south of the table");
+        helper.assertValueEqual(southChair.getValue(StairBlock.FACING), Direction.SOUTH, "the south chair faces south");
+        // The old side chairs that faced along the row are gone.
+        for (int x : new int[]{1, 3, 5, 7}) {
+            helper.assertTrue(level.getBlockState(origin.offset(x, 1, 4)).isAir(), "old side chair removed at x " + x);
+        }
+        // A rental bed along the back wall, head to the wall and foot into the room.
+        BlockState bedHead = level.getBlockState(origin.offset(6, 1, 9));
+        helper.assertTrue(bedHead.is(Blocks.RED_BED) || bedHead.is(Blocks.WHITE_BED) || bedHead.is(Blocks.BROWN_BED)
+                || bedHead.is(Blocks.BLUE_BED) || bedHead.is(Blocks.GREEN_BED), "a rental bed at the back wall");
+        helper.assertValueEqual(level.getBlockState(origin.offset(6, 1, 8)).getBlock(), bedHead.getBlock(),
+                "the bed's foot matches its head");
         helper.succeed();
     }
 
